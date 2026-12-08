@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.IO;
 using MichelMichels.AI.HotCorners.Corners;
 using MichelMichels.AI.HotCorners.Input;
 using MichelMichels.AI.HotCorners.Settings;
@@ -18,10 +19,8 @@ public sealed class TrayApplicationContext : ApplicationContext
     private readonly LowLevelMouseHook mouseHook = new();
     private readonly TopLeftHotCorner hotCorner = new();
     private readonly SynchronizationContext synchronizationContext;
-    private readonly NotifyIcon notifyIcon;
-    private readonly ToolStripMenuItem enabledMenuItem;
-    private readonly ToolStripMenuItem ignoreFullscreenMenuItem;
-    private readonly ToolStripMenuItem startWithWindowsMenuItem;
+    private readonly NotifyIcon notifyIcon = new();
+    private readonly ITrayMenu trayMenu = new FluentTrayMenu();
     private Icon? currentIcon;
 
     public TrayApplicationContext()
@@ -29,21 +28,7 @@ public sealed class TrayApplicationContext : ApplicationContext
         synchronizationContext = SynchronizationContext.Current ?? new WindowsFormsSynchronizationContext();
         settings = settingsStore.Load();
 
-        enabledMenuItem = new ToolStripMenuItem("Enabled", null, OnEnabledClicked);
-        ignoreFullscreenMenuItem = new ToolStripMenuItem("Ignore fullscreen apps", null, OnIgnoreFullscreenClicked);
-        startWithWindowsMenuItem = new ToolStripMenuItem("Start with Windows", null, OnStartWithWindowsClicked);
-
-        ContextMenuStrip menu = new();
-        menu.Items.Add(new ToolStripMenuItem(AppName) { Enabled = false });
-        menu.Items.Add(new ToolStripSeparator());
-        menu.Items.Add(enabledMenuItem);
-        menu.Items.Add(ignoreFullscreenMenuItem);
-        menu.Items.Add(startWithWindowsMenuItem);
-        menu.Items.Add(new ToolStripSeparator());
-        menu.Items.Add(new ToolStripMenuItem("Exit", null, OnExitClicked));
-        menu.Opening += OnMenuOpening;
-
-        notifyIcon = new NotifyIcon { ContextMenuStrip = menu };
+        notifyIcon.MouseClick += OnNotifyIconClicked;
         notifyIcon.MouseDoubleClick += OnNotifyIconDoubleClicked;
 
         UpdateScreens();
@@ -62,8 +47,8 @@ public sealed class TrayApplicationContext : ApplicationContext
             SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
             mouseHook.Dispose();
             notifyIcon.Visible = false;
-            notifyIcon.ContextMenuStrip?.Dispose();
             notifyIcon.Dispose();
+            trayMenu.Dispose();
             currentIcon?.Dispose();
         }
 
@@ -154,11 +139,10 @@ public sealed class TrayApplicationContext : ApplicationContext
         UpdateScreens();
     }
 
-    private void OnMenuOpening(object? sender, CancelEventArgs e)
+    private void OnNotifyIconClicked(object? sender, MouseEventArgs e)
     {
-        enabledMenuItem.Checked = settings.IsEnabled;
-        ignoreFullscreenMenuItem.Checked = settings.IgnoreWhenFullscreen;
-        startWithWindowsMenuItem.Checked = WindowsStartupRegistration.IsRegistered();
+        if (e.Button == MouseButtons.Right)
+            trayMenu.Show(CreateMenuItems());
     }
 
     private void OnNotifyIconDoubleClicked(object? sender, MouseEventArgs e)
@@ -167,9 +151,18 @@ public sealed class TrayApplicationContext : ApplicationContext
             ToggleEnabled();
     }
 
-    private void OnEnabledClicked(object? sender, EventArgs e)
+    private List<TrayMenuItem> CreateMenuItems()
     {
-        ToggleEnabled();
+        // Built on every open, so the check marks always show the current state.
+        // Glyphs are Segoe Fluent Icons characters.
+        return
+        [
+            new TrayMenuItem("Enabled", ToggleEnabled) { IsChecked = settings.IsEnabled },
+            new TrayMenuItem("Ignore fullscreen apps", ToggleIgnoreFullscreen) { IsChecked = settings.IgnoreWhenFullscreen },
+            new TrayMenuItem("Start with Windows", ToggleStartWithWindows) { IsChecked = WindowsStartupRegistration.IsRegistered() },
+            TrayMenuItem.Separator,
+            new TrayMenuItem("Exit", ExitThread) { Glyph = "\uE8BB" },
+        ];
     }
 
     private void ToggleEnabled()
@@ -179,22 +172,17 @@ public sealed class TrayApplicationContext : ApplicationContext
         SaveSettings();
     }
 
-    private void OnIgnoreFullscreenClicked(object? sender, EventArgs e)
+    private void ToggleIgnoreFullscreen()
     {
         settings.IgnoreWhenFullscreen = !settings.IgnoreWhenFullscreen;
         SaveSettings();
     }
 
-    private void OnStartWithWindowsClicked(object? sender, EventArgs e)
+    private void ToggleStartWithWindows()
     {
         if (WindowsStartupRegistration.IsRegistered())
             WindowsStartupRegistration.Unregister();
         else
             WindowsStartupRegistration.Register();
-    }
-
-    private void OnExitClicked(object? sender, EventArgs e)
-    {
-        ExitThread();
     }
 }
