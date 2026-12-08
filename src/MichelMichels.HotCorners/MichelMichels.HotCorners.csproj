@@ -1,0 +1,18 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <RootNamespace>MichelMichels.HotCorners</RootNamespace>
+    <AssemblyName>MichelMichels.HotCorners</AssemblyName>
+    <Product>Hot Corners</Product>
+    <Description>GNOME-style hot corner for Windows: move the mouse to the top-left corner to open Task View.</Description>
+    <Authors>Michel Michels</Authors>
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+
+</Project>
