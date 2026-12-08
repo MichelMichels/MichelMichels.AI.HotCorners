@@ -1,7 +1,7 @@
 using System.Drawing.Drawing2D;
-using MichelMichels.HotCorners.Interop;
+using MichelMichels.AI.HotCorners.Interop;
 
-namespace MichelMichels.HotCorners.Tray;
+namespace MichelMichels.AI.HotCorners.Tray;
 
 /// <summary>
 /// Draws the tray icon: a screen outline with a highlighted top-left corner. Gray when the hot corner is paused.

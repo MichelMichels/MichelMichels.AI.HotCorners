@@ -1,10 +1,10 @@
 using System.ComponentModel;
-using MichelMichels.HotCorners.Corners;
-using MichelMichels.HotCorners.Input;
-using MichelMichels.HotCorners.Settings;
+using MichelMichels.AI.HotCorners.Corners;
+using MichelMichels.AI.HotCorners.Input;
+using MichelMichels.AI.HotCorners.Settings;
 using Microsoft.Win32;
 
-namespace MichelMichels.HotCorners.Tray;
+namespace MichelMichels.AI.HotCorners.Tray;
 
 /// <summary>
 /// Runs the app without a window: a tray icon to control it and the hot corner in the background.

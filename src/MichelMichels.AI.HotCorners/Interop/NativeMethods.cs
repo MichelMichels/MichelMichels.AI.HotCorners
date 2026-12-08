@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
 using System.Text;
 
-namespace MichelMichels.HotCorners.Interop;
+namespace MichelMichels.AI.HotCorners.Interop;
 
 internal static class NativeMethods
 {

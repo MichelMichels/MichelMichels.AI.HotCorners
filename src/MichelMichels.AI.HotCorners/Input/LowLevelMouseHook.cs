@@ -1,8 +1,8 @@
 using System.ComponentModel;
 using System.Runtime.InteropServices;
-using MichelMichels.HotCorners.Interop;
+using MichelMichels.AI.HotCorners.Interop;
 
-namespace MichelMichels.HotCorners.Input;
+namespace MichelMichels.AI.HotCorners.Input;
 
 /// <summary>
 /// Global (system-wide) mouse hook. Must be installed on a thread that runs a message loop,

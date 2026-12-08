@@ -1,6 +1,6 @@
 using Microsoft.Win32;
 
-namespace MichelMichels.HotCorners.Settings;
+namespace MichelMichels.AI.HotCorners.Settings;
 
 /// <summary>
 /// Starts the app when the user signs in to Windows, through the per-user Run key (no admin rights needed).
@@ -8,7 +8,7 @@ namespace MichelMichels.HotCorners.Settings;
 public static class WindowsStartupRegistration
 {
     private const string RunKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
-    private const string ValueName = "MichelMichels.HotCorners";
+    private const string ValueName = "MichelMichels.AI.HotCorners";
 
     public static bool IsRegistered()
     {

@@ -1,4 +1,4 @@
-namespace MichelMichels.HotCorners.Settings;
+namespace MichelMichels.AI.HotCorners.Settings;
 
 public sealed class HotCornerSettings
 {

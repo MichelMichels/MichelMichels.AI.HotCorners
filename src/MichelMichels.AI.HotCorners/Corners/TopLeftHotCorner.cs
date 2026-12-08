@@ -1,4 +1,4 @@
-namespace MichelMichels.HotCorners.Corners;
+namespace MichelMichels.AI.HotCorners.Corners;
 
 /// <summary>
 /// Detects when the cursor hits the top-left corner of the primary screen, like the GNOME hot corner.

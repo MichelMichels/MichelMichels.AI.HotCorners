@@ -1,8 +1,8 @@
 using System.Runtime.InteropServices;
 using System.Text;
-using MichelMichels.HotCorners.Interop;
+using MichelMichels.AI.HotCorners.Interop;
 
-namespace MichelMichels.HotCorners.Corners;
+namespace MichelMichels.AI.HotCorners.Corners;
 
 /// <summary>
 /// Tells whether a fullscreen application (f.e. a game, a video or a presentation) covers a monitor.

@@ -1,9 +1,9 @@
 using System.Text.Json;
 
-namespace MichelMichels.HotCorners.Settings;
+namespace MichelMichels.AI.HotCorners.Settings;
 
 /// <summary>
-/// Reads and writes the settings as JSON in %AppData%\MichelMichels\HotCorners\settings.json.
+/// Reads and writes the settings as JSON in %AppData%\MichelMichels.AI.HotCorners\settings.json.
 /// </summary>
 public sealed class HotCornerSettingsStore
 {
@@ -11,8 +11,7 @@ public sealed class HotCornerSettingsStore
 
     private readonly string settingsPath = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-        "MichelMichels",
-        "HotCorners",
+        "MichelMichels.AI.HotCorners",
         "settings.json");
 
     public HotCornerSettings Load()

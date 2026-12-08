@@ -1,4 +1,4 @@
-namespace MichelMichels.HotCorners.Input;
+namespace MichelMichels.AI.HotCorners.Input;
 
 public sealed class MouseMovedEventArgs(Point position, bool isButtonPressed) : EventArgs
 {

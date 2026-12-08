@@ -1,4 +1,4 @@
-# MichelMichels.HotCorners
+# MichelMichels.AI.HotCorners
 
 A GNOME-style hot corner for Windows. Move the mouse into the top-left corner of the primary screen and Task View (Win + Tab) opens. Hit the corner again to close it.
 
@@ -14,10 +14,10 @@ A GNOME-style hot corner for Windows. Move the mouse into the top-left corner of
 Requires the .NET 10 SDK.
 
 ```powershell
-dotnet run --project src/MichelMichels.HotCorners
+dotnet run --project src/MichelMichels.AI.HotCorners
 ```
 
-Settings are stored in `%AppData%\MichelMichels\HotCorners\settings.json`. "Start with Windows" adds an entry to `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`.
+Settings are stored in `%AppData%\MichelMichels.AI.HotCorners\settings.json`. "Start with Windows" adds an entry to `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`.
 
 ## Known limitations
 

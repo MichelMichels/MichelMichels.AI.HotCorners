@@ -1,8 +1,8 @@
 using System.ComponentModel;
 using System.Runtime.InteropServices;
-using MichelMichels.HotCorners.Interop;
+using MichelMichels.AI.HotCorners.Interop;
 
-namespace MichelMichels.HotCorners.Input;
+namespace MichelMichels.AI.HotCorners.Input;
 
 /// <summary>
 /// Sends the Win + Tab keyboard shortcut, which opens (or closes) Task View.

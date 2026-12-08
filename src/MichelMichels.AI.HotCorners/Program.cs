@@ -1,10 +1,10 @@
-using MichelMichels.HotCorners.Tray;
+using MichelMichels.AI.HotCorners.Tray;
 
-namespace MichelMichels.HotCorners;
+namespace MichelMichels.AI.HotCorners;
 
 internal static class Program
 {
-    private const string SingleInstanceMutexName = @"Local\MichelMichels.HotCorners";
+    private const string SingleInstanceMutexName = @"Local\MichelMichels.AI.HotCorners";
 
     [STAThread]
     private static void Main()
