@@ -3,6 +3,7 @@ using System.IO;
 using MichelMichels.AI.HotCorners.Corners;
 using MichelMichels.AI.HotCorners.Input;
 using MichelMichels.AI.HotCorners.Settings;
+using MichelMichels.AI.HotCorners.Updates;
 using Microsoft.Win32;
 
 namespace MichelMichels.AI.HotCorners.Tray;
@@ -13,7 +14,12 @@ namespace MichelMichels.AI.HotCorners.Tray;
 public sealed class TrayApplicationContext : ApplicationContext
 {
     private const string AppName = "Hot Corners";
+    private const int BalloonTimeout = 5000;
 
+    private static readonly TimeSpan FirstUpdateCheckDelay = TimeSpan.FromSeconds(30);
+    private static readonly TimeSpan UpdateCheckInterval = TimeSpan.FromHours(6);
+
+    private readonly GitHubReleaseUpdater updater;
     private readonly HotCornerSettingsStore settingsStore = new();
     private readonly HotCornerSettings settings;
     private readonly LowLevelMouseHook mouseHook = new();
@@ -21,12 +27,23 @@ public sealed class TrayApplicationContext : ApplicationContext
     private readonly SynchronizationContext synchronizationContext;
     private readonly NotifyIcon notifyIcon = new();
     private readonly ITrayMenu trayMenu = new FluentTrayMenu();
+    private readonly System.Windows.Forms.Timer updateTimer = new();
+    private readonly CancellationTokenSource shutdownTokenSource = new();
     private Icon? currentIcon;
+    private bool isCheckingForUpdates;
 
-    public TrayApplicationContext()
+    public TrayApplicationContext(GitHubReleaseUpdater updater)
     {
+        this.updater = updater ?? throw new ArgumentNullException(nameof(updater));
         synchronizationContext = SynchronizationContext.Current ?? new WindowsFormsSynchronizationContext();
         settings = settingsStore.Load();
+
+        if (updater.IsInstalled)
+        {
+            updateTimer.Interval = (int)FirstUpdateCheckDelay.TotalMilliseconds;
+            updateTimer.Tick += OnUpdateTimerTick;
+            updateTimer.Start();
+        }
 
         notifyIcon.MouseClick += OnNotifyIconClicked;
         notifyIcon.MouseDoubleClick += OnNotifyIconDoubleClicked;
@@ -45,6 +62,9 @@ public sealed class TrayApplicationContext : ApplicationContext
         if (disposing)
         {
             SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
+            shutdownTokenSource.Cancel();
+            shutdownTokenSource.Dispose();
+            updateTimer.Dispose();
             mouseHook.Dispose();
             notifyIcon.Visible = false;
             notifyIcon.Dispose();
@@ -67,7 +87,8 @@ public sealed class TrayApplicationContext : ApplicationContext
         notifyIcon.Icon = currentIcon;
         previousIcon?.Dispose();
 
-        notifyIcon.Text = settings.IsEnabled ? $"{AppName}: active" : $"{AppName}: paused";
+        string name = updater.CurrentVersion is string version ? $"{AppName} {version}" : AppName;
+        notifyIcon.Text = settings.IsEnabled ? $"{name}: active" : $"{name}: paused";
     }
 
     private void InstallMouseHook()
@@ -155,14 +176,72 @@ public sealed class TrayApplicationContext : ApplicationContext
     {
         // Built on every open, so the check marks always show the current state.
         // Glyphs are Segoe Fluent Icons characters.
-        return
+        List<TrayMenuItem> items =
         [
             new TrayMenuItem("Enabled", ToggleEnabled) { IsChecked = settings.IsEnabled },
             new TrayMenuItem("Ignore fullscreen apps", ToggleIgnoreFullscreen) { IsChecked = settings.IgnoreWhenFullscreen },
             new TrayMenuItem("Start with Windows", ToggleStartWithWindows) { IsChecked = WindowsStartupRegistration.IsRegistered() },
             TrayMenuItem.Separator,
-            new TrayMenuItem("Exit", ExitThread) { Glyph = "\uE8BB" },
         ];
+
+        // Updates only work for the installed app, not for a build started from Visual Studio.
+        if (updater.DownloadedVersion is string downloadedVersion)
+            items.Add(new TrayMenuItem($"Restart to update to {downloadedVersion}", updater.RestartAndApplyUpdate) { Glyph = "\uE777" });
+        else if (updater.IsInstalled)
+            items.Add(new TrayMenuItem("Check for updates", () => _ = CheckForUpdates(isRequestedByUser: true)) { Glyph = "\uE72C", IsEnabled = !isCheckingForUpdates });
+
+        items.Add(new TrayMenuItem("Exit", Exit) { Glyph = "\uE8BB" });
+        return items;
+    }
+
+    private void OnUpdateTimerTick(object? sender, EventArgs e)
+    {
+        updateTimer.Interval = (int)UpdateCheckInterval.TotalMilliseconds;
+        _ = CheckForUpdates(isRequestedByUser: false);
+    }
+
+    private async Task CheckForUpdates(bool isRequestedByUser)
+    {
+        if (isCheckingForUpdates || updater.DownloadedVersion is not null)
+            return;
+
+        isCheckingForUpdates = true;
+        try
+        {
+            string? version = await updater.DownloadLatestRelease(shutdownTokenSource.Token);
+            if (version is not null)
+            {
+                updateTimer.Stop();
+                notifyIcon.ShowBalloonTip(BalloonTimeout, AppName, $"Version {version} is ready. It installs when Hot Corners restarts, or right away from the tray menu.", ToolTipIcon.Info);
+            }
+            else if (isRequestedByUser)
+            {
+                notifyIcon.ShowBalloonTip(BalloonTimeout, AppName, "You have the latest version.", ToolTipIcon.Info);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // The app is exiting.
+        }
+        catch (Exception exception) when (isRequestedByUser)
+        {
+            notifyIcon.ShowBalloonTip(BalloonTimeout, AppName, $"Could not check for updates: {exception.Message}", ToolTipIcon.Warning);
+        }
+        catch (Exception)
+        {
+            // A background check failed (f.e. no internet connection): the next check tries again.
+        }
+        finally
+        {
+            isCheckingForUpdates = false;
+        }
+    }
+
+    private void Exit()
+    {
+        // A downloaded update installs silently once the app has exited.
+        updater.ApplyUpdateAfterExit();
+        ExitThread();
     }
 
     private void ToggleEnabled()
