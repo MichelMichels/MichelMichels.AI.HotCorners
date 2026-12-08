@@ -23,3 +23,7 @@ Settings are stored in `%AppData%\MichelMichels.AI.HotCorners\settings.json`. "S
 
 - Windows blocks simulated input to elevated (administrator) windows. When such a window has the focus, the hot corner does nothing unless the app itself runs elevated.
 - Only the top-left corner of the primary screen is a hot corner.
+
+## License
+
+[MIT](LICENSE)
