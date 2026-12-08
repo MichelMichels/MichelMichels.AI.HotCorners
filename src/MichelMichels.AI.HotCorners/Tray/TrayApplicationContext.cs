@@ -129,12 +129,14 @@ public sealed class TrayApplicationContext : ApplicationContext
     private void OnHotCornerTriggered(object? sender, EventArgs e)
     {
         // Leave the hook callback first; sending input from within it is not allowed to block the mouse.
-        synchronizationContext.Post(_ => OpenTaskView(), null);
+        synchronizationContext.Post(_ => ToggleTaskView(), null);
     }
 
-    private void OpenTaskView()
+    private void ToggleTaskView()
     {
-        if (settings.IgnoreWhenFullscreen && FullscreenWindowDetector.IsFullscreenWindowOnMonitorAt(hotCorner.CornerPoint))
+        // Win + Tab also closes Task View. Task View is fullscreen itself, so skip the fullscreen check when it is open.
+        bool isTaskViewOpen = TaskViewWindowDetector.IsTaskViewInForeground();
+        if (!isTaskViewOpen && settings.IgnoreWhenFullscreen && FullscreenWindowDetector.IsFullscreenWindowOnMonitorAt(hotCorner.CornerPoint))
             return;
 
         try

@@ -1,5 +1,4 @@
 using System.Runtime.InteropServices;
-using System.Text;
 using MichelMichels.AI.HotCorners.Interop;
 
 namespace MichelMichels.AI.HotCorners.Corners;
@@ -17,7 +16,7 @@ public static class FullscreenWindowDetector
         if (window == 0 || window == NativeMethods.GetShellWindow() || window == NativeMethods.GetDesktopWindow())
             return false;
 
-        if (DesktopWindowClassNames.Contains(GetClassName(window)))
+        if (DesktopWindowClassNames.Contains(WindowInfo.GetClassName(window)))
             return false;
 
         nint monitor = NativeMethods.MonitorFromPoint(new NativeMethods.POINT { X = point.X, Y = point.Y }, NativeMethods.MONITOR_DEFAULTTONEAREST);
@@ -33,12 +32,5 @@ public static class FullscreenWindowDetector
             && windowRect.Top <= monitorRect.Top
             && windowRect.Right >= monitorRect.Right
             && windowRect.Bottom >= monitorRect.Bottom;
-    }
-
-    private static string GetClassName(nint window)
-    {
-        StringBuilder className = new(256);
-        NativeMethods.GetClassName(window, className, className.Capacity);
-        return className.ToString();
     }
 }
